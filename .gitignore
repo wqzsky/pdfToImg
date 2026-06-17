@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+
+exe-version/build/
+exe-version/dist/
+exe-version/*.spec
+exe-version/PdfToImages-windows.zip
+
+output/
+*.pyc
+__pycache__/
