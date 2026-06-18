@@ -1,5 +1,10 @@
 # Windows PDF 转图片小工具
 
+GitHub Actions 会生成两个版本：
+
+- `PdfToImages.exe`：适用于 Windows 10/11。
+- `PdfToImages-Win7.exe`：适用于 Windows 7 SP1 64 位及更新系统。
+
 ## 推荐：EXE版，最终用户不用安装任何东西
 
 如果你想做成最傻瓜式的工具，用 `exe-version` 目录：

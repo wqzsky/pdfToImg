@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build PdfToImages.exe
+  build-modern:
+    name: Build for Windows 10/11
     runs-on: windows-latest
 
     defaults:
@@ -76,5 +76,72 @@ jobs:
         with:
           name: PdfToImages-windows-zip
           path: exe-version/PdfToImages-windows.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  build-win7:
+    name: Build for Windows 7 SP1
+    runs-on: windows-latest
+
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: exe-version
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Python 3.8
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.8.10"
+          architecture: "x64"
+          cache: pip
+          cache-dependency-path: exe-version/requirements-win7.txt
+
+      - name: Install Windows 7 compatible dependencies
+        run: |
+          python -m pip install --upgrade "pip<25"
+          python -m pip install -r requirements-win7.txt
+          python -c "import sys, fitz, PyInstaller; print(sys.version); print(fitz.__doc__); print(PyInstaller.__version__)"
+
+      - name: Build Windows 7 EXE
+        run: |
+          python -m PyInstaller `
+            --clean `
+            --noconfirm `
+            --onefile `
+            --windowed `
+            --name PdfToImages-Win7 `
+            pdf_to_images_gui.py
+
+      - name: Verify output
+        run: |
+          if (!(Test-Path "dist\PdfToImages-Win7.exe")) {
+            throw "dist\PdfToImages-Win7.exe was not generated."
+          }
+          Get-Item "dist\PdfToImages-Win7.exe" | Format-List Name, Length, FullName
+
+      - name: Package artifact
+        run: |
+          New-Item -ItemType Directory -Force -Path "release-win7" | Out-Null
+          Copy-Item "dist\PdfToImages-Win7.exe" "release-win7\PdfToImages-Win7.exe"
+          Copy-Item "README_WIN7_CN.md" "release-win7\README_WIN7_CN.md"
+          Compress-Archive -Path "release-win7\*" -DestinationPath "PdfToImages-Win7.zip" -Force
+
+      - name: Upload Windows 7 EXE
+        uses: actions/upload-artifact@v7
+        with:
+          name: PdfToImages-Win7.exe
+          path: exe-version/dist/PdfToImages-Win7.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Windows 7 ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          name: PdfToImages-Win7-zip
+          path: exe-version/PdfToImages-Win7.zip
           if-no-files-found: error
           retention-days: 30
